@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "team": "paseo-rapid-agent-team",
+  "skill": "paseo-rapid-agent-team",
+  "install": {
+    "default_scope": "global",
+    "default_target": "~/.agents/skills",
+    "managed_directory": "paseo-rapid-agent-team"
+  },
+  "runtime": {
+    "executor": "paseo",
+    "supported_task_domain": "software-development",
+    "max_recovery_attempts_per_root_cause": 2,
+    "transient_provider_retries": 1,
+    "default_workspace_isolation": "worktree"
+  },
+  "tiers": {
+    "fast": {
+      "max_builders": 1,
+      "requires_scout": false,
+      "requires_reviewer": false,
+      "requires_worktree": false
+    },
+    "standard": {
+      "max_builders": 2,
+      "requires_scout": true,
+      "requires_reviewer": false,
+      "requires_worktree": true
+    },
+    "strict": {
+      "max_builders": 2,
+      "requires_scout": true,
+      "requires_reviewer": true,
+      "requires_worktree": true,
+      "requires_heterogeneous_review": true
+    }
+  },
+  "delegation_contract": [
+    "outcome",
+    "owns",
+    "context",
+    "do_not",
+    "verify",
+    "return"
+  ],
+  "roles": [
+    {
+      "name": "rapid-lead",
+      "purpose": "User-facing coordinator, integrator, and final verifier",
+      "write_scope": "integration-workspace",
+      "can_spawn_agents": true,
+      "read_only": false,
+      "provider": "host-configured"
+    },
+    {
+      "name": "rapid-scout",
+      "purpose": "Read-only repository and risk reconnaissance",
+      "write_scope": "none",
+      "can_spawn_agents": false,
+      "read_only": true,
+      "provider": "host-configured"
+    },
+    {
+      "name": "rapid-builder",
+      "purpose": "Implement one explicitly owned software slice",
+      "write_scope": "assigned-files-only",
+      "can_spawn_agents": false,
+      "read_only": false,
+      "provider": "host-configured"
+    },
+    {
+      "name": "rapid-ui-builder",
+      "purpose": "Implement one explicitly owned Web or UI slice",
+      "write_scope": "assigned-files-only",
+      "can_spawn_agents": false,
+      "read_only": false,
+      "provider": "host-configured"
+    },
+    {
+      "name": "rapid-reviewer",
+      "purpose": "Independently review changes and verification evidence",
+      "write_scope": "none",
+      "can_spawn_agents": false,
+      "read_only": true,
+      "provider": "different-model-family"
+    }
+  ],
+  "paseo_capabilities": [
+    "create_workspace",
+    "create_agent",
+    "send_agent_prompt",
+    "get_agent_status",
+    "get_agent_activity",
+    "archive_agent",
+    "archive_workspace"
+  ],
+  "safety": {
+    "worker_may_not": [
+      "create_child_agents",
+      "git_reset",
+      "git_clean",
+      "force_push",
+      "delete_unowned_data",
+      "commit_without_user_authorization",
+      "merge_without_user_authorization",
+      "push_without_user_authorization"
+    ],
+    "forbidden_repository_inputs": [
+      ".env",
+      "provider credentials",
+      "user configuration",
+      "real logs containing identifiers"
+    ],
+    "parallel_write_ownership_must_be_disjoint": true
+  }
+}
